@@ -1,0 +1,59 @@
+backstage:
+  appConfig:
+    app:
+      title: "SRE Platform Portal"
+      # The URL you actually visit in your browser
+      baseUrl: http://localhost:3000 
+    
+    backend:
+      # The internal API address
+      baseUrl: http://localhost:7007
+      database:
+        client: pg
+        connection:
+          host: backstage-postgresql
+          port: 5432
+          user: postgres
+          password: "Your Password"
+          database: backstage_plugin_catalog
+      
+      # Tip: If 401s persist, temporarily comment out 'keys' to test
+      auth:
+        keys:
+          - secret: "sre-lab-secret-key-change-this-in-prod"
+      
+      cors:
+        # Origin MUST match the app.baseUrl exactly
+        origin: http://localhost:3000
+        methods: [GET, POST, PUT, DELETE]
+        credentials: true
+
+    # Updated Auth section to fix the 403 Forbidden errors
+    auth:
+      environment: development
+      providers:
+        guest:
+          # This is often required in newer versions to bypass strict checks
+          dangerouslyAllowOutsideDevelopment: true
+
+    catalog:
+      locations:
+        - type: url
+          target: https://github.com/backstage/backstage/blob/master/packages/catalog-model/examples/all-entities.yaml
+          rules:
+            - allow: [Component, System, API, Resource, Location]
+
+    # Keeps permissions disabled for your lab environment
+    permission:
+      enabled: false
+
+# Database configuration (Helm Chart values)
+postgresql:
+  enabled: true
+  auth:
+    existingSecret: "backstage-postgresql"
+    database: backstage_plugin_catalog
+  primary:
+    persistence:
+      enabled: true
+      size: 2Gi
